@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>MindGym — prototype</title>
+<style>
+  :root {
+    --bg: #fbf6ef;
+    --card: #ffffff;
+    --ink: #2b2420;
+    --muted: #8a7f76;
+    --accent: #e8735a;
+    --accent-soft: #fde4dc;
+    --green: #5aa37a;
+    --green-soft: #e1f2e7;
+    --purple: #7b6cd9;
+    --purple-soft: #ebe8fb;
+    --yellow: #f2b544;
+    --line: #efe6dc;
+    --radius: 18px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+    background: #e9e1d6;
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  .phone {
+    width: 390px;
+    height: 844px;
+    max-height: 100vh;
+    background: var(--bg);
+    border-radius: 44px;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 30px 80px rgba(60, 40, 20, .25);
+    display: flex;
+    flex-direction: column;
+  }
+  @media (max-width: 440px) {
+    body { align-items: stretch; }
+    .phone { width: 100%; height: 100vh; border-radius: 0; }
+  }
+  header.top {
+    padding: 22px 20px 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .brand { font-weight: 800; font-size: 20px; letter-spacing: -.3px; }
+  .brand span { color: var(--accent); }
+  .hide-btn {
+    border: 1px solid var(--line);
+    background: var(--card);
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 12px;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  main { flex: 1; overflow-y: auto; padding: 4px 18px 100px; }
+  .screen { display: none; animation: fade .25s ease; }
+  .screen.active { display: block; }
+  @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  h1 { font-size: 24px; letter-spacing: -.4px; margin: 6px 0 4px; }
+  h2 { font-size: 17px; margin: 0 0 10px; }
+  .sub { color: var(--muted); font-size: 14px; line-height: 1.4; }
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin: 14px 0;
+    border: 1px solid var(--line);
+  }
+  .row { display: flex; gap: 10px; align-items: center; }
+  .between { justify-content: space-between; }
+  .pill {
+    display: inline-block;
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .pill.green { background: var(--green-soft); color: var(--green); }
+  .pill.purple { background: var(--purple-soft); color: var(--purple); }
+  .btn {
+    display: block;
+    width: 100%;
+    border: none;
+    border-radius: 14px;
+    padding: 14px;
+    font-size: 15px;
+    font-weight: 700;
+    background: var(--ink);
+    color: #fff;
+    cursor: pointer;
+    margin-top: 10px;
+  }
+  .btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+  .btn.accent { background: var(--accent); }
+  .btn:disabled { opacity: .4; cursor: default; }
+  input[type=text], textarea {
+    width: 100%;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 12px;
+    font-size: 15px;
+    font-family: inherit;
+    background: #fffdfa;
+    outline: none;
+  }
+  textarea { resize: none; min-height: 90px; }
+
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px; text-align: center; }
+  .stat b { display: block; font-size: 20px; }
+  .stat small { color: var(--muted); font-size: 11px; }
+
+  .moods { display: flex; justify-content: space-between; margin-top: 8px; }
+  .mood {
+    flex: 1;
+    text-align: center;
+    cursor: pointer;
+    padding: 8px 2px;
+    border-radius: 12px;
+    border: 2px solid transparent;
+    transition: .15s;
+  }
+  .mood .e { font-size: 30px; display: block; }
+  .mood small { font-size: 10.5px; color: var(--muted); }
+  .mood.sel { border-color: var(--accent); background: var(--accent-soft); }
+
+  .loop-item { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px dashed var(--line); cursor: pointer; }
+  .loop-item:last-child { border-bottom: none; }
+  .tick {
+    width: 24px; height: 24px; border-radius: 50%;
+    border: 2px solid var(--line);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; color: #fff; flex-shrink: 0;
+  }
+  .tick.done { background: var(--green); border-color: var(--green); }
+
+  .meme {
+    background: linear-gradient(135deg, #2b2420, #4a3a30);
+    color: #fff;
+    border: none;
+  }
+  .meme .big { font-size: 18px; font-weight: 800; line-height: 1.3; margin: 8px 0; }
+  .meme .sub { color: #d9cfc6; }
+
+  /* chat */
+  .chat { display: flex; flex-direction: column; gap: 8px; padding-bottom: 70px; }
+  .msg { max-width: 82%; padding: 10px 14px; border-radius: 18px; font-size: 14.5px; line-height: 1.4; white-space: pre-wrap; }
+  .msg.bot { background: var(--card); border: 1px solid var(--line); align-self: flex-start; border-bottom-left-radius: 6px; }
+  .msg.me { background: var(--ink); color: #fff; align-self: flex-end; border-bottom-right-radius: 6px; }
+  .typing { color: var(--muted); font-size: 13px; padding-left: 6px; }
+  .composer {
+    position: absolute; left: 0; right: 0; bottom: 72px;
+    padding: 10px 14px; background: var(--bg);
+    display: none; gap: 8px; border-top: 1px solid var(--line);
+  }
+  .composer.show { display: flex; }
+  .composer input { flex: 1; }
+  .composer button { border: none; background: var(--accent); color: #fff; border-radius: 12px; padding: 0 16px; font-weight: 700; cursor: pointer; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 10px; }
+  .chip { border: 1px solid var(--line); background: var(--card); padding: 7px 12px; border-radius: 999px; font-size: 13px; cursor: pointer; }
+
+  .safety { background: #fff4f1; border: 1.5px solid var(--accent); border-radius: 16px; padding: 14px; align-self: stretch; font-size: 14px; line-height: 1.45; }
+  .safety a { display: block; margin-top: 8px; padding: 10px; border-radius: 10px; background: var(--accent); color: #fff; text-decoration: none; font-weight: 700; text-align: center; }
+  .safety a.alt { background: #fff; color: var(--accent); border: 1px solid var(--accent); }
+
+  /* reps */
+  .rep { display: flex; gap: 12px; align-items: center; cursor: pointer; }
+  .rep .ic { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 22px; background: var(--purple-soft); flex-shrink: 0; }
+  .rep .t { font-weight: 700; font-size: 15px; }
+  .rep .d { font-size: 12.5px; color: var(--muted); }
+  .rep.done { opacity: .55; }
+
+  /* ghar talk */
+  .scenario { cursor: pointer; }
+  .scenario b { display: block; font-size: 15px; margin-bottom: 2px; }
+  .parent-line { background: var(--purple-soft); border-radius: 16px; padding: 14px; font-size: 15px; line-height: 1.45; margin: 10px 0; }
+  .parent-line .who { font-size: 12px; font-weight: 700; color: var(--purple); display: block; margin-bottom: 4px; }
+  .opt { border: 1px solid var(--line); background: var(--card); border-radius: 14px; padding: 12px; font-size: 14.5px; margin: 8px 0; cursor: pointer; line-height: 1.4; }
+  .opt:hover { border-color: var(--purple); }
+  .feedback { border-radius: 14px; padding: 12px; font-size: 14px; line-height: 1.45; margin: 10px 0; }
+  .feedback.good { background: var(--green-soft); }
+  .feedback.meh { background: #fff6e0; }
+  .feedback.bad { background: var(--accent-soft); }
+  .script-box { background: #fffdfa; border: 1px dashed var(--purple); border-radius: 14px; padding: 14px; font-size: 14.5px; line-height: 1.55; }
+
+  /* progress */
+  .bars { display: flex; align-items: flex-end; justify-content: space-between; height: 130px; margin-top: 10px; gap: 6px; }
+  .bar-wrap { flex: 1; text-align: center; display: flex; flex-direction: column; justify-content: flex-end; height: 100%; }
+  .bar { border-radius: 8px 8px 4px 4px; background: var(--accent); transition: height .4s; min-height: 4px; }
+  .bar-wrap small { font-size: 10.5px; color: var(--muted); margin-top: 4px; }
+  .bar-wrap .em { font-size: 14px; }
+  .xpbar { height: 10px; background: var(--line); border-radius: 999px; overflow: hidden; margin-top: 8px; }
+  .xpbar div { height: 100%; background: linear-gradient(90deg, var(--accent), var(--yellow)); }
+  .who5 .q { font-size: 14px; margin: 12px 0 6px; }
+  .scale { display: flex; gap: 5px; }
+  .scale button { flex: 1; border: 1px solid var(--line); background: var(--card); padding: 8px 0; border-radius: 10px; cursor: pointer; font-size: 13px; }
+  .scale button.sel { background: var(--purple); color: #fff; border-color: var(--purple); }
+
+  nav.tabs {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    height: 72px; background: var(--card); border-top: 1px solid var(--line);
+    display: flex; justify-content: space-around; align-items: center; padding-bottom: 8px;
+  }
+  nav.tabs button { background: none; border: none; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 11px; color: var(--muted); cursor: pointer; padding: 6px 8px; }
+  nav.tabs button .i { font-size: 21px; filter: grayscale(1); opacity: .7; }
+  nav.tabs button.active { color: var(--ink); font-weight: 700; }
+  nav.tabs button.active .i { filter: none; opacity: 1; }
+
+  /* modal */
+  .modal { position: absolute; inset: 0; background: rgba(30, 20, 10, .45); display: none; align-items: flex-end; z-index: 20; }
+  .modal.show { display: flex; }
+  .sheet { background: var(--bg); width: 100%; border-radius: 26px 26px 0 0; padding: 22px 20px 30px; max-height: 88%; overflow-y: auto; animation: up .25s ease; }
+  @keyframes up { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+  .timer { font-size: 54px; font-weight: 800; text-align: center; margin: 14px 0; font-variant-numeric: tabular-nums; }
+  .steps { padding-left: 20px; font-size: 14.5px; line-height: 1.6; }
+
+  .toast {
+    position: absolute; top: 70px; left: 50%; transform: translateX(-50%) translateY(-20px);
+    background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 999px; font-size: 13.5px;
+    opacity: 0; transition: .3s; z-index: 40; pointer-events: none; white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* onboarding */
+  .onboard { position: absolute; inset: 0; background: var(--bg); z-index: 30; padding: 60px 26px 30px; display: flex; flex-direction: column; }
+  .onboard .hero { font-size: 64px; margin-bottom: 10px; }
+  .onboard h1 { font-size: 30px; line-height: 1.15; }
+  .note { font-size: 12.5px; color: var(--muted); line-height: 1.45; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-top: 14px; }
+
+  /* calculator disguise */
+  .calc { position: absolute; inset: 0; background: #1c1c1e; z-index: 50; display: none; flex-direction: column; justify-content: flex-end; padding: 20px 16px 30px; }
+  .calc.show { display: flex; }
+  .calc .disp { color: #fff; font-size: 64px; text-align: right; padding: 10px 8px 20px; font-weight: 300; overflow: hidden; }
+  .calc .keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .calc .keys button { height: 76px; border-radius: 50%; border: none; font-size: 28px; background: #333; color: #fff; cursor: pointer; }
+  .calc .keys button.op { background: #ff9f0a; }
+  .calc .keys button.fn { background: #a5a5a5; color: #000; }
+  .calc .keys button.zero { grid-column: span 2; border-radius: 40px; text-align: left; padding-left: 30px; }
+  .calc .hint { color: #555; font-size: 11px; text-align: center; margin-top: 14px; }
+</style>
+</head>
+<body>
+<div class="phone" id="phone">
+
+  <!-- Onboarding -->
+  <div class="onboard" id="onboard">
+    <div class="hero">🧠</div>
+    <h1>Train your mind.<br/>Thoda thoda, roz.</h1>
+    <p class="sub" style="margin-top:10px">A few minutes a day to check in, vent, and practise the small skills that make hard days lighter.</p>
+    <div style="margin-top:26px">
+      <label class="sub">What should we call you?</label>
+      <input type="text" id="nameInput" placeholder="Your name or a nickname" style="margin-top:8px" maxlength="20" />
+    </div>
+    <div class="note">
+      MindGym isn't therapy and doesn't diagnose anything. If you're ever in danger or thinking of hurting yourself, we'll show you people who can help right away (Tele-MANAS 14416, free, 24×7).
+    </div>
+    <div style="flex:1"></div>
+    <button class="btn accent" id="startBtn">Let's start</button>
+  </div>
+
+  <!-- Calculator disguise for shared phones -->
+  <div class="calc" id="calc">
+    <div class="disp" id="calcDisp">0</div>
+    <div class="keys" id="calcKeys"></div>
+    <div class="hint">prototype hint: type 1 4 1 6 then = to return</div>
+  </div>
+
+  <header class="top">
+    <div class="brand">Mind<span>Gym</span></div>
+    <button class="hide-btn" id="hideBtn" title="Instantly disguise the app">🙈 Quick hide</button>
+  </header>
+
+  <main id="main">
+    <!-- HOME -->
+    <section class="screen active" id="s-home">
+      <h1 id="greet">Hey</h1>
+      <p class="sub" id="greetSub">Aaj ka mood kaisa hai?</p>
+
+      <div class="stats" style="margin-top:14px">
+        <div class="stat"><b id="stStreak">0🔥</b><small>day streak</small></div>
+        <div class="stat"><b id="stXp">0</b><small>XP</small></div>
+        <div class="stat"><b id="stLvl">1</b><small>level</small></div>
+      </div>
+
+      <div class="card scenario" id="examCard" style="background:#fff6e0;border-color:transparent">
+        <div class="row between"><span class="pill" style="background:#ffe9b3;color:#9a6a00">Result-day mode</span><b id="examDays"></b></div>
+        <h2 style="margin:8px 0 2px" id="examName"></h2>
+        <p class="sub" id="examSub">MindGym gets you ready before, checks on you on the day, and stays close the week after.</p>
+      </div>
+
+      <div class="card">
+        <h2>Daily check-in</h2>
+        <div class="moods" id="moods"></div>
+        <textarea id="moodNote" placeholder="Ek line mein — kya chal raha hai? (optional)" style="margin-top:10px; min-height:60px; display:none"></textarea>
+        <button class="btn" id="saveMood" style="display:none">Save check-in · +10 XP</button>
+      </div>
+
+      <div class="card">
+        <div class="row between"><h2 style="margin:0">Today's 3-minute workout</h2><span class="pill green" id="loopCount">0/3</span></div>
+        <div style="margin-top:6px">
+          <div class="loop-item" data-go="home"><div class="tick" id="t-checkin">✓</div><div><b>Check in</b><div class="sub">How are you, honestly?</div></div></div>
+          <div class="loop-item" data-go="reps"><div class="tick" id="t-rep">✓</div><div><b>One 60-second rep</b><div class="sub">A tiny skill, practised</div></div></div>
+          <div class="loop-item" data-go="chat"><div class="tick" id="t-vent">✓</div><div><b>Talk it out</b><div class="sub">Vent to Saathi, no judgement</div></div></div>
+        </div>
+      </div>
+
+      <div class="card meme" id="memeCard">
+        <span class="pill" style="background:#ffffff22;color:#fff">Meme explainer</span>
+        <div class="big" id="memeTitle"></div>
+        <p class="sub" id="memeBody"></p>
+        <button class="btn ghost" id="nextMeme" style="color:#fff;border-color:#ffffff33;margin-top:12px">Next one →</button>
+      </div>
+
+      <div class="card scenario" data-go="ghar" style="background:var(--purple-soft);border-color:transparent">
+        <span class="pill purple">New · Ghar Talk</span>
+        <h2 style="margin-top:8px">Practise the conversation you're scared to have</h2>
+        <p class="sub">Rehearse talking to your parents about marks, careers, or not feeling okay, before the real thing.</p>
+      </div>
+
+      <div class="card scenario" data-go="circle" style="background:var(--green-soft);border-color:transparent">
+        <span class="pill green">Trusted Circle</span>
+        <h2 style="margin-top:8px" id="circleHomeTitle">The friends who just stay</h2>
+        <p class="sub">Pick 2–3 people. If you go quiet for a few days, they get a gentle nudge to say hi. They never see your moods or chats.</p>
+      </div>
+    </section>
+
+    <!-- TRUSTED CIRCLE -->
+    <section class="screen" id="s-circle">
+      <button class="chip" data-go="home">← Today</button>
+      <h1 style="margin-top:12px">Trusted Circle</h1>
+      <p class="sub">Sometimes the biggest help is a friend who just shows up. Choose up to 3 people.</p>
+      <div class="card">
+        <div id="circleList"></div>
+        <div class="row" style="margin-top:10px">
+          <input type="text" id="circleName" placeholder="Friend's name" maxlength="20" />
+          <button class="btn" id="circleAdd" style="width:auto;margin:0;padding:12px 16px">Add</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>What they will and won't see</h2>
+        <ul class="steps">
+          <li>✅ A WhatsApp nudge after 3 quiet or low days in a row</li>
+          <li>❌ Your moods, journal, chats or scores, ever</li>
+          <li>❌ Any reason why. Just "maybe say hi"</li>
+          <li>⏸️ You can pause the circle anytime</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h2>Preview the nudge</h2>
+        <div id="circlePreview" class="sub">Add a friend to see what they'd receive.</div>
+        <button class="btn ghost" id="circleSim">Simulate 3 low days (demo)</button>
+      </div>
+    </section>
+
+    <!-- CHAT -->
+    <section class="screen" id="s-chat">
+      <h1>Saathi</h1>
+      <p class="sub">Your Hinglish buddy. Listens first, advice only if you want it.</p>
+      <button class="chip" id="handoffBtn" style="margin-top:10px;border-color:var(--accent);color:var(--accent)">🤝 Talk to a real person</button>
+      <div class="chips" id="chatChips" style="margin-top:12px"></div>
+      <div class="chat" id="chat"></div>
+    </section>
+
+    <!-- REPS -->
+    <section class="screen" id="s-reps">
+      <h1>Reps</h1>
+      <p class="sub">60-second exercises based on CBT and ACT techniques. Small, boring, and they work when you repeat them.</p>
+      <div id="repList"></div>
+    </section>
+
+    <!-- GHAR TALK -->
+    <section class="screen" id="s-ghar">
+      <div id="gharPick">
+        <h1>Ghar Talk</h1>
+        <p class="sub">Pick a conversation. You'll practise with a parent character, get gentle feedback, and leave with a script you can actually use.</p>
+        <div id="scenarioList"></div>
+        <div class="card scenario" id="bridgeCard" style="background:var(--purple-soft);border-color:transparent">
+          <span class="pill purple">Parent Bridge</span>
+          <h2 style="margin-top:8px">Help them meet you halfway</h2>
+          <p class="sub">Short Hindi voice-note lessons for parents on how to listen, sent quietly on WhatsApp. You don't have to say "you need this."</p>
+        </div>
+      </div>
+      <div id="gharPlay" style="display:none"></div>
+    </section>
+
+    <!-- PROGRESS -->
+    <section class="screen" id="s-progress">
+      <h1>Progress</h1>
+      <p class="sub">Not a score of how "good" you are. Just patterns worth noticing.</p>
+
+      <div class="card">
+        <h2>Last 7 days</h2>
+        <div class="bars" id="bars"></div>
+        <p class="sub" id="insight" style="margin-top:12px"></p>
+      </div>
+
+      <div class="card">
+        <div class="row between"><h2 style="margin:0">Level <span id="pLvl">1</span></h2><span class="sub" id="pXp"></span></div>
+        <div class="xpbar"><div id="xpFill" style="width:0%"></div></div>
+        <p class="sub" style="margin-top:10px" id="badges"></p>
+      </div>
+
+      <div class="card who5" id="who5Card">
+        <h2>Weekly wellbeing check (WHO-5)</h2>
+        <p class="sub">Over the last two weeks… 0 = never, 5 = all of the time.</p>
+        <div id="who5Qs"></div>
+        <button class="btn" id="who5Btn" disabled>See my score</button>
+        <div id="who5Result"></div>
+      </div>
+
+      <button class="btn ghost" id="resetBtn">Reset demo data</button>
+    </section>
+  </main>
+
+  <div class="composer" id="composer">
+    <input type="text" id="chatInput" placeholder="Jo mann mein hai, likh do…" />
+    <button id="sendBtn">Send</button>
+  </div>
+
+  <nav class="tabs" id="tabs">
+    <button data-tab="home" class="active"><span class="i">🏠</span>Today</button>
+    <button data-tab="chat"><span class="i">💬</span>Saathi</button>
+    <button data-tab="reps"><span class="i">🏋️</span>Reps</button>
+    <button data-tab="ghar"><span class="i">🏡</span>Ghar Talk</button>
+    <button data-tab="progress"><span class="i">📈</span>Progress</button>
+  </nav>
+
+  <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => [...document.querySelectorAll(s)];
+const dayKey = (offset) => { const d = new Date(); d.setDate(d.getDate() - offset); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
+const todayKey = () => dayKey(0);
+
+const MOODS = [
+  { e: '😞', l: 'Bekaar', v: 1 },
+  { e: '😕', l: 'Meh', v: 2 },
+  { e: '😐', l: 'Theek', v: 3 },
+  { e: '🙂', l: 'Accha', v: 4 },
+  { e: '😄', l: 'Mast', v: 5 },
+];
+
+const MEMES = [
+  { t: '"Bas 5 min aur scroll karti hoon" — 2:47 AM', b: 'Revenge bedtime procrastination: when your day felt like it belonged to everyone else, staying up feels like the only time that\'s yours. The fix isn\'t guilt, it\'s one protected slot of "me time" earlier in the day.' },
+  { t: 'Rishtedaar: "Beta, aage kya plan hai?"  Me: *internal screaming*', b: 'That spike is your threat response reacting to judgement. Naming it ("I feel judged right now") actually calms the brain down. It\'s called affect labelling.' },
+  { t: 'Texted "haha" while being absolutely not okay', b: 'Masking. It protects you in the moment but drains you over time. One person who knows the real answer to "how are you?" changes a lot.' },
+  { t: 'Exam ke ek din pehle: "Main kuch nahi jaanti"', b: 'Pre-exam anxiety makes recall feel empty even when the knowledge is there. Two minutes of slow breathing before revision measurably helps memory.' },
+  { t: 'Replaying that one awkward thing from 2019', b: 'Rumination. Your brain is trying to "solve" something that\'s already over. Try: "Is there an action here? If no, I\'m allowed to let it go for now."' },
+];
+
+const REPS = [
+  { id: 'name', ic: '🏷️', t: 'Name it to tame it', d: 'Affect labelling · 60s', steps: ['Close your eyes for a second.', 'Finish this line: "Right now I feel ___ because ___."', 'Say it out loud or type it. That\'s it — naming a feeling lowers its intensity.'] },
+  { id: 'breathe', ic: '🌬️', t: '4-7-8 reset', d: 'Breathing · 60s', steps: ['Breathe in through your nose for 4.', 'Hold for 7.', 'Breathe out slowly through your mouth for 8.', 'Repeat 3 times.'] },
+  { id: 'thought', ic: '🔍', t: 'Thought vs fact', d: 'CBT reframe · 60s', steps: ['Write the worst thought in your head right now.', 'Ask: is this a fact, or a prediction?', 'Rewrite it as something a fair friend would say.'] },
+  { id: 'ground', ic: '🖐️', t: '5-4-3-2-1 grounding', d: 'Anxiety · 60s', steps: ['5 things you can see.', '4 things you can touch.', '3 things you can hear.', '2 things you can smell.', '1 slow breath.'] },
+  { id: 'friend', ic: '💌', t: 'Check on one friend', d: 'Connection · 60s', steps: ['Think of a friend who\'s been quiet lately.', 'Send them something low-pressure: "Bas yaad aayi, kaisa chal raha hai?"', 'You don\'t need to fix anything. Just showing up counts.'] },
+  { id: 'win', ic: '🏆', t: 'One small win', d: 'Self-kindness · 60s', steps: ['Write one thing you did today, however small.', 'Woke up? Ate? Attended class? It counts.', 'Notice how rarely you give yourself credit.'] },
+];
+
+const SCENARIOS = [
+  {
+    id: 'stream',
+    title: '"I don\'t want to do engineering"',
+    sub: 'Telling Papa you want to switch your path',
+    parent: 'Papa',
+    rounds: [
+      { p: 'Engineering chhod ke kya karogi? Itne paise lag chuke hain. Log kya kahenge?',
+        opts: [
+          { t: 'Aap kabhi samajhte hi nahi ho.', q: 'bad', f: 'Totally understandable to feel this, but blaming usually makes parents defend instead of listen. Try starting with what they\'re scared of.' },
+          { t: 'Main samajhti hoon aapne bahut invest kiya hai, aur aap meri future ki fikar karte ho.', q: 'good', f: 'This works. You acknowledged his fear before your point. Parents relax when they feel heard first.' },
+          { t: 'Theek hai, kuch nahi.', q: 'meh', f: 'Shutting down is safe in the moment, but the conversation just waits for later. You can pause, but say you want to continue.' },
+        ] },
+      { p: 'Fikar hai isliye toh keh raha hoon. Design-vesign mein koi future nahi hai.',
+        opts: [
+          { t: 'Maine research kiya hai. Main aapko 2-3 log dikha sakti hoon jo yeh kar rahe hain, aur fees aur jobs ka plan bhi.', q: 'good', f: 'Strong move. Concrete facts and a plan turn "emotion vs emotion" into a problem you solve together.' },
+          { t: 'Aapko kya pata, aapke time mein alag tha.', q: 'bad', f: 'Probably true, but it sounds dismissive. Try showing him the new world instead of telling him he\'s outdated.' },
+          { t: 'Mujhe bas khush rehna hai.', q: 'meh', f: 'Honest, but vague. Pair the feeling with something specific so it doesn\'t sound like a phase.' },
+        ] },
+      { p: 'Hmm… ek semester aur try kar lo, phir dekhte hain?',
+        opts: [
+          { t: 'Okay, par kya hum decide kar sakte hain ki semester ke baad hum phir se baat karenge, aur tab aap mera plan seriously dekhoge?', q: 'good', f: 'Perfect. You accepted the compromise and locked in a follow-up. That\'s how real change at home usually happens: in steps.' },
+          { t: 'Nahi, main abhi chhodungi.', q: 'meh', f: 'Sometimes right, but ultimatums make parents dig in. Is there a version where both of you win something?' },
+          { t: 'Jo aapko theek lage.', q: 'bad', f: 'This gives up your side completely. You\'re allowed to agree and still ask for something.' },
+        ] },
+    ],
+    script: 'Papa, I know you\'ve invested a lot in me and you worry about my future, and I\'m grateful. I\'ve thought about this seriously, and I\'ve found people who do [path] and what it costs. Can I show you my plan? If you want, I\'ll finish this semester and then we can decide together.',
+  },
+  {
+    id: 'notok',
+    title: '"I\'m not okay"',
+    sub: 'Telling Mummy you\'ve been struggling',
+    parent: 'Mummy',
+    rounds: [
+      { p: 'Kya hua? Itni chup kyun rehti ho aajkal? Phone kam chalao.',
+        opts: [
+          { t: 'Mummy, phone ki baat nahi hai. Main kuch time se andar se theek feel nahi kar rahi.', q: 'good', f: 'Clear and honest without being dramatic. You redirected away from the phone and named what\'s really going on.' },
+          { t: 'Kuch nahi, bas thak gayi hoon.', q: 'meh', f: 'Very common. It protects you, but she\'ll likely move on. Tiredness can be the door: "thak gayi hoon… andar se bhi."' },
+          { t: 'Aap har baat pe phone ko blame karti ho!', q: 'bad', f: 'Fair frustration, but now the fight is about the phone, not about you. Try saying the real thing first.' },
+        ] },
+      { p: 'Arre, iss umar mein kya tension? Hum toh tumhari umar mein…',
+        opts: [
+          { t: 'Shayad aapke time mein alag tha. Main bas yeh chahti hoon ki aap sun lo, solve karne ki zarurat nahi.', q: 'good', f: 'Lovely. Telling a parent what you need ("just listen") is one of the most useful things you can say.' },
+          { t: 'Aap nahi samjhogi.', q: 'bad', f: 'She might not fully, but this closes the door. Give her a chance to try.' },
+          { t: 'Haan shayad main overthink kar rahi hoon.', q: 'meh', f: 'Watch out for minimising your own feelings to make others comfortable. Your feelings are valid even if the reason seems small.' },
+        ] },
+      { p: 'Accha… theek hai. Bolo, kya chal raha hai?',
+        opts: [
+          { t: 'Padhai ka pressure, aur bas akela sa lagta hai. Kya hum kabhi kabhi aise baat kar sakte hain?', q: 'good', f: 'You opened up and asked for an ongoing habit, not a one-time talk. That\'s how support at home gets built.' },
+          { t: 'Kuch khaas nahi, chhodo.', q: 'meh', f: 'She opened the door. It\'s okay to share just one small piece. You don\'t need to say everything at once.' },
+          { t: 'Mujhe therapist chahiye, bas.', q: 'meh', f: 'Totally valid to want! It may land better after she understands what you\'re feeling. Share a bit first, then ask.' },
+        ] },
+    ],
+    script: 'Mummy, I need to tell you something and I just need you to listen, not fix it. For a while I haven\'t been feeling okay inside. It\'s mostly [pressure / feeling alone]. It would really help if we could talk like this sometimes.',
+  },
+  {
+    id: 'marks',
+    title: '"My marks are bad"',
+    sub: 'Sharing a result you\'re dreading',
+    parent: 'Mummy & Papa',
+    rounds: [
+      { p: 'Result aaya? Sharma ji ki beti ke toh 95% aaye.',
+        opts: [
+          { t: 'Haan, mere expected se kam aaye. Main bhi upset hoon, aur main batana chahti hoon ki aage kya karungi.', q: 'good', f: 'You owned it, showed you care, and moved to a plan. That takes the air out of comparisons.' },
+          { t: 'Toh Sharma ji ki beti ko hi apna bana lo.', q: 'bad', f: 'Iconic line, but it escalates. Save the sarcasm for the group chat.' },
+          { t: '…', q: 'meh', f: 'Silence is okay for a moment. Try one sentence when you\'re ready. It\'s easier once the first line is out.' },
+        ] },
+    ],
+    script: 'My result came and it\'s lower than I hoped, and I\'m disappointed too. Here\'s what I think went wrong, and here\'s what I\'ll change for next time. I\'d really appreciate your support rather than comparisons right now.',
+  },
+];
+
+const CRISIS = /(suicid|kill myself|end it all|end my life|want to die|marna chahti|marna chahta|mar jaun|mar jaana|jeena nahi|khud ko khatam|self.?harm|cut myself|hurt myself|nahi jeena)/i;
+
+const REPLIES = [
+  { k: /(exam|padhai|study|marks|result|test|jee|neet|board|sem)/i, r: [
+    'Exam pressure is real yaar. Kya sabse zyada heavy lag raha hai: syllabus, time, ya expectations?',
+    'Ek kaam karte hain: abhi ke liye sirf next 25 minutes plan karo. Poora mountain nahi, bas ek step. Kaunsa topic?'] },
+  { k: /(mummy|papa|parents|ghar|family|mom|dad)/i, r: [
+    'Ghar wali baatein sabse complicated hoti hain, kyunki pyaar bhi hai aur pressure bhi. Kya hua?',
+    'Agar tum chaho, toh Ghar Talk mein hum woh conversation practise kar sakte hain pehle. Kabhi kabhi rehearse karne se himmat aati hai.'] },
+  { k: /(akela|alone|lonely|koi nahi|no one)/i, r: [
+    'Akela feel karna bahut heavy hota hai, especially jab log aas paas hon. Main yahin hoon. Yeh feeling kab se hai?',
+    'Ek chhota sa idea: kya koi ek insaan hai jise tum bas "hi" bhej sakti ho aaj? Baat karne ki zarurat nahi, bas connection.'] },
+  { k: /(tired|thak|neend|sleep|exhaust)/i, r: [
+    'Thakaan sirf body ki hai ya mann ki bhi? Dono alag tarah se rest maangte hain.',
+    'Aaj ke liye permission hai thoda kam karne ki. Kal wali tum thank you bolegi.'] },
+  { k: /(friend|dost|breakup|relationship|crush)/i, r: [
+    'Dosti aur relationships wali hurt alag hi level ki hoti hai. Batao, kya hua?',
+    'Tumhe kya chahiye abhi: vent karna, ya kya karein yeh sochna?'] },
+  { k: /(overthink|anxious|anxiety|ghabra|nervous|darr)/i, r: [
+    'Overthinking ek loop hai jo solve karne ki koshish karta hai par ghoomta rehta hai. Ek kaam: jo thought sabse loud hai, woh likh do.',
+    'Chalo saath mein ek 5-4-3-2-1 karte hain? Reps tab mein hai, 60 second ka.'] },
+];
+const DEFAULT_REPLIES = [
+  'Hmm, samajh rahi hoon. Thoda aur batao?',
+  'Thanks for telling me. Yeh feel karna bilkul valid hai.',
+  'Agar ek word mein describe karna ho toh yeh feeling kya hogi?',
+];
+
+let state;
+function defaultState() {
+  const moods = {};
+  const seed = [3, 2, 2, 3, 4, 3];
+  seed.forEach((v, i) => { moods[dayKey(6 - i)] = v; });
+  return { name: '', onboarded: false, xp: 140, moods, done: {}, reps: {}, chat: [], who5: null, memeIdx: 0, ghar: {} };
+}
+function load() {
+  try { state = JSON.parse(localStorage.getItem('mindgym')) || defaultState(); }
+  catch { state = defaultState(); }
+}
+function save() { localStorage.setItem('mindgym', JSON.stringify(state)); }
+
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 1800);
+}
+function addXp(n, why) { state.xp += n; save(); renderStats(); toast(`+${n} XP · ${why}`); }
+const level = () => Math.floor(state.xp / 100) + 1;
+
+function streak() {
+  let s = 0;
+  for (let i = 0; i < 365; i++) { if (state.moods[dayKey(i)]) s++; else if (i > 0) break; }
+  return s;
+}
+function todayDone() { return state.done[todayKey()] || (state.done[todayKey()] = {}); }
+
+function renderStats() {
+  $('#stStreak').textContent = streak() + '🔥';
+  $('#stXp').textContent = state.xp;
+  $('#stLvl').textContent = level();
+  const d = todayDone();
+  ['checkin', 'rep', 'vent'].forEach(k => $('#t-' + k).classList.toggle('done', !!d[k]));
+  $('#loopCount').textContent = ['checkin', 'rep', 'vent'].filter(k => d[k]).length + '/3';
+}
+function completeLoop(k) {
+  const d = todayDone();
+  if (d[k]) return;
+  d[k] = true; save(); renderStats();
+  if (['checkin', 'rep', 'vent'].every(x => d[x])) setTimeout(() => addXp(25, 'full workout done 💪'), 900);
+}
+
+/* HOME */
+function renderHome() {
+  const h = new Date().getHours();
+  const part = h < 5 ? 'Still up' : h < 12 ? 'Good morning' : h < 17 ? 'Hey' : 'Good evening';
+  $('#greet').textContent = `${part}, ${state.name || 'friend'} 👋`;
+  const m = $('#moods'); m.innerHTML = '';
+  let sel = state.moods[todayKey()] || 0;
+  MOODS.forEach(x => {
+    const el = document.createElement('div');
+    el.className = 'mood' + (sel === x.v ? ' sel' : '');
+    el.innerHTML = `<span class="e">${x.e}</span><small>${x.l}</small>`;
+    el.onclick = () => {
+      $$('.mood').forEach(z => z.classList.remove('sel')); el.classList.add('sel'); sel = x.v;
+      $('#moodNote').style.display = 'block'; $('#saveMood').style.display = 'block';
+    };
+    m.appendChild(el);
+  });
+  $('#saveMood').onclick = () => {
+    if (!sel) return;
+    const first = !todayDone().checkin;
+    state.moods[todayKey()] = sel; save();
+    $('#moodNote').style.display = 'none'; $('#saveMood').style.display = 'none';
+    $('#greetSub').textContent = sel <= 2 ? 'Rough day. Thanks for being honest. Saathi is here if you want to talk.' : 'Noted. Keep going 🙂';
+    completeLoop('checkin');
+    if (first) addXp(10, 'checked in');
+    renderProgress();
+  };
+  renderMeme();
+  renderStats();
+  renderExam();
+  const c = state.circle || [];
+  $('#circleHomeTitle').textContent = c.length ? `Your circle: ${c.join(', ')}` : 'The friends who just stay';
+}
+function renderMeme() {
+  const x = MEMES[state.memeIdx % MEMES.length];
+  $('#memeTitle').textContent = x.t; $('#memeBody').textContent = x.b;
+}
+$('#nextMeme').onclick = () => { state.memeIdx++; save(); renderMeme(); };
+
+/* CHAT */
+const CHIPS = ['Exams are crushing me', 'Ghar pe tension hai', 'I feel alone', 'Bas overthinking'];
+function renderChat() {
+  const c = $('#chat'); c.innerHTML = '';
+  if (!state.chat.length) state.chat.push({ who: 'bot', text: `Hi ${state.name || ''}! Main Saathi hoon. Yahan koi judge nahi karega. Aaj kya chal raha hai?` });
+  state.chat.forEach(m => appendMsg(m, false));
+  $('#chatChips').innerHTML = '';
+  CHIPS.forEach(t => {
+    const b = document.createElement('div'); b.className = 'chip'; b.textContent = t;
+    b.onclick = () => send(t); $('#chatChips').appendChild(b);
+  });
+  scrollMain();
+}
+function appendMsg(m, persist = true) {
+  if (persist) { state.chat.push(m); save(); }
+  const c = $('#chat');
+  if (m.who === 'safety') {
+    const el = document.createElement('div'); el.className = 'safety';
+    el.innerHTML = `<b>I'm really glad you told me. You deserve real support right now.</b><br/>I'm an app, so I can't keep you safe the way a person can. Please talk to someone now. It's free and confidential:
+      <a href="tel:14416">📞 Tele-MANAS · 14416 (24×7, many languages)</a>
+      <a class="alt" href="tel:9152987821">📞 iCall (TISS) · 9152987821</a>
+      <span class="sub" style="display:block;margin-top:8px">If you're in immediate danger, call 112. You could also tell one person near you, right now, "I'm not safe, please stay with me."</span>`;
+    c.appendChild(el);
+  } else {
+    const el = document.createElement('div'); el.className = 'msg ' + m.who; el.textContent = m.text; c.appendChild(el);
+  }
+  scrollMain();
+}
+function scrollMain() { const mn = $('#main'); setTimeout(() => mn.scrollTop = mn.scrollHeight, 30); }
+const replyCount = {};
+function botReply(text) {
+  if (CRISIS.test(text)) return { who: 'safety' };
+  for (const r of REPLIES) {
+    if (r.k.test(text)) {
+      const key = r.k.source; replyCount[key] = (replyCount[key] || 0);
+      const out = r.r[replyCount[key] % r.r.length]; replyCount[key]++;
+      return { who: 'bot', text: out };
+    }
+  }
+  return { who: 'bot', text: DEFAULT_REPLIES[Math.floor(Math.random() * DEFAULT_REPLIES.length)] };
+}
+function send(text) {
+  text = text.trim(); if (!text) return;
+  appendMsg({ who: 'me', text });
+  $('#chatInput').value = '';
+  const typing = document.createElement('div'); typing.className = 'typing'; typing.textContent = 'Saathi is typing…';
+  $('#chat').appendChild(typing); scrollMain();
+  setTimeout(() => {
+    typing.remove();
+    appendMsg(botReply(text));
+    if (!todayDone().vent) { completeLoop('vent'); addXp(10, 'talked it out'); }
+  }, 700 + Math.random() * 600);
+}
+$('#sendBtn').onclick = () => send($('#chatInput').value);
+$('#chatInput').addEventListener('keydown', e => { if (e.key === 'Enter') send(e.target.value); });
+
+/* REPS */
+function renderReps() {
+  const l = $('#repList'); l.innerHTML = '';
+  const doneToday = state.reps[todayKey()] || [];
+  REPS.forEach(r => {
+    const el = document.createElement('div');
+    el.className = 'card rep' + (doneToday.includes(r.id) ? ' done' : '');
+    el.innerHTML = `<div class="ic">${r.ic}</div><div style="flex:1"><div class="t">${r.t}</div><div class="d">${r.d}</div></div><span class="pill purple">${doneToday.includes(r.id) ? '✓ done' : '+15 XP'}</span>`;
+    el.onclick = () => openRep(r);
+    l.appendChild(el);
+  });
+}
+let repTimer;
+function openRep(r) {
+  let left = 60;
+  $('#sheet').innerHTML = `
+    <span class="pill purple">${r.d}</span>
+    <h1 style="margin-top:8px">${r.ic} ${r.t}</h1>
+    <ol class="steps" style="margin-top:10px">${r.steps.map(s => `<li>${s}</li>`).join('')}</ol>
+    <div class="timer" id="timer">1:00</div>
+    <button class="btn accent" id="repGo">Start 60 seconds</button>
+    <button class="btn ghost" id="repClose">Not now</button>`;
+  $('#modal').classList.add('show');
+  $('#repClose').onclick = closeModal;
+  $('#repGo').onclick = () => {
+    $('#repGo').disabled = true; $('#repGo').textContent = 'Stay with it…';
+    clearInterval(repTimer);
+    repTimer = setInterval(() => {
+      left--; $('#timer').textContent = `0:${String(left).padStart(2, '0')}`;
+      if (left <= 0) finishRep(r);
+    }, 1000);
+    const skip = document.createElement('button'); skip.className = 'btn ghost'; skip.textContent = 'Done early (demo)';
+    skip.onclick = () => finishRep(r); $('#repGo').after(skip);
+  };
+}
+function finishRep(r) {
+  clearInterval(repTimer);
+  const arr = state.reps[todayKey()] || (state.reps[todayKey()] = []);
+  const fresh = !arr.includes(r.id);
+  if (fresh) arr.push(r.id);
+  save(); closeModal(); renderReps();
+  completeLoop('rep');
+  if (fresh) addXp(15, r.t);
+}
+function closeModal() { clearInterval(repTimer); $('#modal').classList.remove('show'); }
+$('#modal').onclick = (e) => { if (e.target.id === 'modal') closeModal(); };
+
+/* GHAR TALK */
+function renderGharPick() {
+  $('#gharPick').style.display = 'block'; $('#gharPlay').style.display = 'none';
+  const l = $('#scenarioList'); l.innerHTML = '';
+  SCENARIOS.forEach(s => {
+    const el = document.createElement('div'); el.className = 'card scenario';
+    const done = state.ghar[s.id];
+    el.innerHTML = `<div class="row between"><b>${s.title}</b>${done ? '<span class="pill green">practised</span>' : ''}</div><div class="sub">${s.sub} · ${s.rounds.length} round${s.rounds.length > 1 ? 's' : ''}</div>`;
+    el.onclick = () => playScenario(s, 0, 0);
+    l.appendChild(el);
+  });
+  const tip = document.createElement('p'); tip.className = 'sub'; tip.style.marginTop = '6px';
+  tip.textContent = 'In the full app, the parent character is AI-driven and adapts to what you type, in Hindi, Hinglish or English.';
+  l.appendChild(tip);
+}
+function playScenario(s, i, good) {
+  $('#gharPick').style.display = 'none';
+  const p = $('#gharPlay'); p.style.display = 'block';
+  if (i >= s.rounds.length) return finishScenario(s, good);
+  const r = s.rounds[i];
+  p.innerHTML = `
+    <button class="chip" id="gBack">← Back</button>
+    <h2 style="margin-top:12px">${s.title}</h2>
+    <span class="pill purple">Round ${i + 1} of ${s.rounds.length}</span>
+    <div class="parent-line"><span class="who">${s.parent}</span>${r.p}</div>
+    <p class="sub">How would you respond?</p>
+    <div id="opts"></div>`;
+  $('#gBack').onclick = renderGharPick;
+  const o = $('#opts');
+  r.opts.forEach(opt => {
+    const el = document.createElement('div'); el.className = 'opt'; el.textContent = opt.t;
+    el.onclick = () => {
+      o.innerHTML = `<div class="opt" style="border-color:var(--purple)">${opt.t}</div>
+        <div class="feedback ${opt.q}">${opt.q === 'good' ? '🌱 ' : opt.q === 'meh' ? '🤔 ' : '⚠️ '}${opt.f}</div>
+        <button class="btn" id="gNext">${opt.q === 'good' ? 'Continue' : 'Continue anyway'}</button>
+        ${opt.q !== 'good' ? '<button class="btn ghost" id="gRetry">Try a different reply</button>' : ''}`;
+      $('#gNext').onclick = () => playScenario(s, i + 1, good + (opt.q === 'good' ? 1 : 0));
+      if ($('#gRetry')) $('#gRetry').onclick = () => playScenario(s, i, good);
+      scrollMain();
+    };
+    o.appendChild(el);
+  });
+  const own = document.createElement('div');
+  own.innerHTML = `<p class="sub" style="margin-top:14px">…or say it your way</p>
+    <textarea id="ownReply" placeholder="Type what you'd actually say" style="min-height:70px;margin-top:6px"></textarea>
+    <button class="btn ghost" id="ownSend">Try it</button>`;
+  o.after(own);
+  $('#ownSend').onclick = () => {
+    const txt = $('#ownReply').value.trim(); if (!txt) return;
+    const fb = judgeReply(txt);
+    own.remove();
+    o.innerHTML = `<div class="opt" style="border-color:var(--purple)">${txt.replace(/</g, '&lt;')}</div>
+      <div class="feedback ${fb.q}">${fb.q === 'good' ? '🌱 ' : fb.q === 'meh' ? '🤔 ' : '⚠️ '}${fb.f}</div>
+      <button class="btn" id="gNext">Continue</button>
+      ${fb.q !== 'good' ? '<button class="btn ghost" id="gRetry">Try again</button>' : ''}`;
+    $('#gNext').onclick = () => playScenario(s, i + 1, good + (fb.q === 'good' ? 1 : 0));
+    if ($('#gRetry')) $('#gRetry').onclick = () => playScenario(s, i, good);
+  };
+}
+function judgeReply(t) {
+  const blame = /(aap kabhi|aap hamesha|you never|you always|aapko kya pata|nahi samjhoge|nahi samjhogi|shut up|chup)/i;
+  const acknowledge = /(samajh|understand|fikar|worry|i know|pata hai|thank|shukriya|grateful)/i;
+  const feeling = /(i feel|feel|lagta|mujhe|main .* chahti|main .* chahta|need|chahiye)/i;
+  const ask = /(\?|kya hum|can we|kya aap|please|sun lo|listen)/i;
+  if (blame.test(t)) return { q: 'bad', f: 'There\'s some blame in there. Very human, but it usually makes parents defend themselves. Try starting with "I feel…" instead of "you always…".' };
+  const score = [acknowledge, feeling, ask].filter(r => r.test(t)).length;
+  if (score >= 2) return { q: 'good', f: 'Nice. You shared how you feel and kept the door open. In the full app, the AI parent would now respond to exactly what you said.' };
+  if (score === 1) return { q: 'meh', f: 'Good start. Try adding one more piece: acknowledge what they\'re worried about, say how you feel, or ask for something specific.' };
+  return { q: 'meh', f: 'Honest, but a bit short. Parents often respond better when you name a feeling ("mujhe lagta hai…") and ask for something small.' };
+}
+function finishScenario(s, good) {
+  const first = !state.ghar[s.id];
+  state.ghar[s.id] = true; save();
+  $('#gharPlay').innerHTML = `
+    <h1>You did it 🌱</h1>
+    <p class="sub">${good}/${s.rounds.length} replies kept the conversation open. Real conversations won't go exactly like this, but practising makes the first line easier to say.</p>
+    <div class="card">
+      <h2>Your script to take with you</h2>
+      <div class="script-box">${s.script}</div>
+      <button class="btn ghost" id="copyScript">Copy script</button>
+    </div>
+    <div class="card">
+      <h2>Before the real talk</h2>
+      <ul class="steps">
+        <li>Pick a calm moment, not right after a fight or during dinner with guests.</li>
+        <li>Start with what they care about, then say your part.</li>
+        <li>It's okay if round one doesn't go well. Most families need a few talks.</li>
+      </ul>
+    </div>
+    <button class="btn" id="gDone">Back to Ghar Talk</button>`;
+  $('#copyScript').onclick = () => { navigator.clipboard?.writeText(s.script); toast('Script copied'); };
+  $('#gDone').onclick = renderGharPick;
+  if (first) addXp(30, 'practised a hard conversation');
+  scrollMain();
+}
+
+/* PARENT BRIDGE */
+const BRIDGE = [
+  { t: 'Sunna, solve nahi karna', d: 'Lesson 1 · 3 min', msg: 'Namaste 🙏 Yeh MindGym Parent Bridge ka pehla chhota sa lesson hai (3 min). Aaj ka sawaal: jab aapka bachcha pareshaan ho, kya aap pehle sunte hain ya pehle solution dete hain? Sunne ke 3 aasaan tareeke is voice note mein hain.' },
+  { t: '"Log kya kahenge" ka darr', d: 'Lesson 2 · 4 min', msg: 'Namaste 🙏 MindGym Parent Bridge, lesson 2: "Log kya kahenge" ka darr hum sab mein hai. Is voice note mein: yeh darr bachchon tak kaise pahunchta hai, aur use kam kaise karein.' },
+  { t: 'Marks aur pyaar alag hain', d: 'Lesson 3 · 3 min', msg: 'Namaste 🙏 MindGym Parent Bridge, lesson 3: result ke din bachche ko sabse zyada kya sunna hota hai? Ek line jo sab badal sakti hai, is voice note mein.' },
+];
+function openBridge() {
+  $('#sheet').innerHTML = `
+    <span class="pill purple">Parent Bridge</span>
+    <h1 style="margin-top:8px">Send a lesson home</h1>
+    <p class="sub">Each is a short Hindi voice note from a psychologist, delivered over WhatsApp. The message comes from MindGym, not from you, so it doesn't feel like a complaint.</p>
+    ${BRIDGE.map((b, i) => `<div class="card scenario" data-b="${i}"><b>${b.t}</b><div class="sub">${b.d}</div></div>`).join('')}
+    <div id="bridgePrev"></div>
+    <button class="btn ghost" id="bridgeClose">Close</button>`;
+  $('#modal').classList.add('show');
+  $('#bridgeClose').onclick = closeModal;
+  $$('#sheet [data-b]').forEach(el => el.onclick = () => {
+    const b = BRIDGE[+el.dataset.b];
+    $('#bridgePrev').innerHTML = `
+      <div class="parent-line" style="background:#dcf8c6"><span class="who" style="color:#128c7e">WhatsApp preview</span>${b.msg}<br/><br/>▶️ 🔊 ━━━━━━━━ 3:02</div>
+      <a class="btn accent" style="text-align:center;text-decoration:none" target="_blank" href="https://wa.me/?text=${encodeURIComponent(b.msg)}">Send on WhatsApp</a>`;
+  });
+}
+$('#bridgeCard').onclick = openBridge;
+
+/* RESULT-DAY MODE */
+const EXAMS = [
+  { n: 'JEE Main, Session 1', d: '2027-01-21' },
+  { n: 'CBSE Board exams', d: '2027-02-17' },
+  { n: 'NEET UG', d: '2027-05-02' },
+  { n: 'CBSE Board results', d: '2027-05-13' },
+];
+function nextExam() {
+  const now = new Date(); now.setHours(0, 0, 0, 0);
+  return EXAMS.map(e => ({ ...e, days: Math.round((new Date(e.d + 'T00:00:00') - now) / 864e5) })).find(e => e.days >= 0) || EXAMS[0];
+}
+function renderExam() {
+  const e = nextExam();
+  $('#examName').textContent = e.n;
+  $('#examDays').textContent = e.days === 0 ? 'Today' : `${e.days} days`;
+  if (state.examMode) $('#examSub').textContent = '✓ On. We\'ll check in more often around this date.';
+}
+$('#examCard').onclick = () => {
+  const e = nextExam();
+  $('#sheet').innerHTML = `
+    <span class="pill" style="background:#ffe9b3;color:#9a6a00">Result-day mode</span>
+    <h1 style="margin-top:8px">${e.n}</h1>
+    <p class="sub">${e.days} days away (demo dates). Results and exam weeks are some of the hardest days for students in India, so MindGym treats them as planned events.</p>
+    <div class="card"><h2>Before</h2><ul class="steps">
+      <li>Short daily reps for exam anxiety</li>
+      <li>Pick who you'll be with when results come out</li>
+      <li>Write one line to future-you: "Whatever the number is, I am…"</li></ul></div>
+    <div class="card"><h2>On the day</h2><ul class="steps">
+      <li>A morning and an evening check-in</li>
+      <li>Your Trusted Circle gets a gentle nudge to say hi</li>
+      <li>Ghar Talk's "My marks are bad" scenario, ready if you need it</li></ul></div>
+    <div class="card"><h2>The week after</h2><ul class="steps">
+      <li>Extra check-ins, because the hardest days are often after, not on</li>
+      <li>Helplines and a real person always one tap away</li></ul></div>
+    <button class="btn accent" id="examOn">${state.examMode ? 'Turn off' : 'Turn on'} result-day mode</button>
+    <button class="btn ghost" id="examClose">Close</button>`;
+  $('#modal').classList.add('show');
+  $('#examClose').onclick = closeModal;
+  $('#examOn').onclick = () => {
+    state.examMode = !state.examMode; save(); closeModal();
+    $('#examSub').textContent = state.examMode ? '✓ On. We\'ll check in more often around this date.' : 'MindGym gets you ready before, checks on you on the day, and stays close the week after.';
+    toast(state.examMode ? 'Result-day mode on' : 'Result-day mode off');
+  };
+};
+
+/* TRUSTED CIRCLE */
+function renderCircle() {
+  state.circle = state.circle || [];
+  const l = $('#circleList'); l.innerHTML = '';
+  if (!state.circle.length) l.innerHTML = '<p class="sub">No one added yet.</p>';
+  state.circle.forEach((n, i) => {
+    const r = document.createElement('div'); r.className = 'loop-item'; r.style.cursor = 'default';
+    r.innerHTML = `<div class="tick done">${n[0].toUpperCase()}</div><div style="flex:1"><b>${n.replace(/</g, '&lt;')}</b><div class="sub">Will get a nudge if you go quiet</div></div><button class="chip" data-rm="${i}">Remove</button>`;
+    l.appendChild(r);
+  });
+  l.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { state.circle.splice(+b.dataset.rm, 1); save(); renderCircle(); });
+  $('#circleAdd').disabled = state.circle.length >= 3;
+  $('#circlePreview').innerHTML = state.circle.length ? nudgeHtml(state.circle[0], false) : 'Add a friend to see what they\'d receive.';
+}
+function nudgeHtml(friend, sent) {
+  return `<div class="parent-line" style="background:#dcf8c6;margin:6px 0"><span class="who" style="color:#128c7e">To ${friend.replace(/</g, '&lt;')} on WhatsApp${sent ? ' · sent ✓✓' : ''}</span>Hey ${friend.replace(/</g, '&lt;')}, ${state.name || 'your friend'} added you to their MindGym Trusted Circle. It's been a few quiet days for them. Maybe send a "hi"? No need to ask why. Just showing up helps. 💛</div>`;
+}
+$('#circleAdd').onclick = () => {
+  const n = $('#circleName').value.trim(); if (!n || state.circle.length >= 3) return;
+  state.circle.push(n); $('#circleName').value = ''; save(); renderCircle();
+  if (state.circle.length === 1) addXp(20, 'built your circle');
+};
+$('#circleSim').onclick = () => {
+  if (!state.circle?.length) return toast('Add a friend first');
+  $('#circlePreview').innerHTML = state.circle.map(f => nudgeHtml(f, true)).join('');
+  toast(`Nudged ${state.circle.length} friend${state.circle.length > 1 ? 's' : ''}`);
+};
+
+/* WARM HANDOFF */
+$('#handoffBtn').onclick = () => {
+  const mine = state.chat.filter(m => m.who === 'me').slice(-3).map(m => m.text);
+  const logged = Object.values(state.moods);
+  const avg = logged.length ? (logged.reduce((a, c) => a + c, 0) / logged.length).toFixed(1) : '–';
+  const summary = `Shared by ${state.name || 'a MindGym user'} with consent.\nAverage mood (last ${logged.length} check-ins): ${avg}/5\nWHO-5 wellbeing: ${state.who5 ?? 'not taken'}\nWhat they've been talking about: ${mine.length ? mine.join(' / ') : 'nothing yet'}`;
+  $('#sheet').innerHTML = `
+    <span class="pill">Warm handoff</span>
+    <h1 style="margin-top:8px">Talk to a real person</h1>
+    <p class="sub">MindGym isn't therapy. When you want more, we'll connect you, and you won't have to tell your whole story from scratch.</p>
+    <div class="card scenario"><b>🏫 Campus counsellor</b><div class="sub">Partner college wellness cell (pilot)</div></div>
+    <div class="safety" style="margin:10px 0"><b>Free helplines, 24×7</b>
+      <a href="tel:14416">📞 Tele-MANAS · 14416</a>
+      <a class="alt" href="tel:9152987821">📞 iCall (TISS) · 9152987821</a></div>
+    <div class="card">
+      <h2>Optional: share a summary</h2>
+      <p class="sub">Only if you choose. You can edit it first.</p>
+      <textarea id="handoffSum" style="margin-top:8px;min-height:120px">${summary}</textarea>
+      <button class="btn ghost" id="handoffCopy">Copy summary</button>
+    </div>
+    <button class="btn ghost" id="handoffClose">Close</button>`;
+  $('#modal').classList.add('show');
+  $('#handoffClose').onclick = closeModal;
+  $('#handoffCopy').onclick = () => { navigator.clipboard?.writeText($('#handoffSum').value); toast('Summary copied'); };
+};
+
+/* PROGRESS */
+const WHO5 = [
+  'I have felt cheerful and in good spirits',
+  'I have felt calm and relaxed',
+  'I have felt active and vigorous',
+  'I woke up feeling fresh and rested',
+  'My daily life has been filled with things that interest me',
+];
+let who5Ans = [];
+function renderProgress() {
+  const b = $('#bars'); b.innerHTML = '';
+  const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const vals = [];
+  for (let i = 6; i >= 0; i--) {
+    const k = dayKey(i); const v = state.moods[k] || 0; vals.push(v);
+    const d = new Date(); d.setDate(d.getDate() - i);
+    const w = document.createElement('div'); w.className = 'bar-wrap';
+    const color = v >= 4 ? 'var(--green)' : v === 3 ? 'var(--yellow)' : 'var(--accent)';
+    w.innerHTML = `<span class="em">${v ? MOODS[v - 1].e : '·'}</span><div class="bar" style="height:${v ? v * 18 : 4}%;background:${v ? color : 'var(--line)'}"></div><small>${i === 0 ? 'Today' : days[d.getDay()]}</small>`;
+    b.appendChild(w);
+  }
+  const logged = vals.filter(Boolean);
+  const avg = logged.length ? logged.reduce((a, c) => a + c, 0) / logged.length : 0;
+  const firstHalf = vals.slice(0, 3).filter(Boolean), lastHalf = vals.slice(4).filter(Boolean);
+  const fa = firstHalf.length ? firstHalf.reduce((a, c) => a + c, 0) / firstHalf.length : 0;
+  const la = lastHalf.length ? lastHalf.reduce((a, c) => a + c, 0) / lastHalf.length : 0;
+  let ins = `You checked in ${logged.length} of 7 days. `;
+  if (la > fa + .3) ins += 'Your mood has been trending up this week. Notice what changed, it\'s worth repeating.';
+  else if (la < fa - .3) ins += 'This week has been heavier lately. That\'s information, not failure. Maybe talk to Saathi or someone you trust?';
+  else ins += `Things have been fairly steady (avg ${avg.toFixed(1)}/5).`;
+  $('#insight').textContent = ins;
+
+  $('#pLvl').textContent = level();
+  $('#pXp').textContent = `${state.xp % 100}/100 XP to level ${level() + 1}`;
+  $('#xpFill').style.width = (state.xp % 100) + '%';
+  const badges = [];
+  if (streak() >= 3) badges.push('🔥 3-day streak');
+  if (Object.keys(state.ghar).length) badges.push('🏡 Brave talker');
+  if (Object.values(state.reps).flat().length >= 3) badges.push('🏋️ Rep regular');
+  $('#badges').textContent = badges.length ? 'Badges: ' + badges.join(' · ') : 'Complete reps and conversations to earn badges.';
+
+  const q = $('#who5Qs'); q.innerHTML = '';
+  who5Ans = [];
+  WHO5.forEach((text, i) => {
+    const wrap = document.createElement('div');
+    wrap.innerHTML = `<div class="q">${i + 1}. ${text}</div><div class="scale">${[0, 1, 2, 3, 4, 5].map(n => `<button data-q="${i}" data-v="${n}">${n}</button>`).join('')}</div>`;
+    q.appendChild(wrap);
+  });
+  q.querySelectorAll('button').forEach(btn => btn.onclick = () => {
+    const qi = +btn.dataset.q;
+    q.querySelectorAll(`button[data-q="${qi}"]`).forEach(x => x.classList.remove('sel'));
+    btn.classList.add('sel'); who5Ans[qi] = +btn.dataset.v;
+    $('#who5Btn').disabled = who5Ans.filter(v => v !== undefined).length < 5;
+  });
+  $('#who5Result').innerHTML = state.who5 != null ? who5Text(state.who5) : '';
+}
+function who5Text(score) {
+  const msg = score >= 52 ? 'You\'re in a reasonably good place. Keep doing what\'s working.'
+    : score >= 29 ? 'Your wellbeing is lower than it could be. Small daily reps and talking to people help. Worth keeping an eye on.'
+    : 'Your score is quite low. That\'s not a diagnosis, but it\'s a good reason to talk to a counsellor or a helpline like Tele-MANAS (14416). You don\'t have to wait for things to get worse.';
+  return `<div class="feedback ${score >= 52 ? 'good' : score >= 29 ? 'meh' : 'bad'}" style="margin-top:12px"><b>${score}/100</b> · ${msg}</div>`;
+}
+$('#who5Btn').onclick = () => {
+  const score = who5Ans.reduce((a, c) => a + c, 0) * 4;
+  const first = state.who5 == null;
+  state.who5 = score; save();
+  $('#who5Result').innerHTML = who5Text(score);
+  if (first) addXp(20, 'weekly check');
+};
+$('#resetBtn').onclick = () => {
+  if (!confirm('Reset all demo data?')) return;
+  localStorage.removeItem('mindgym'); location.reload();
+};
+
+/* NAV */
+function go(tab) {
+  $$('nav.tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  $$('.screen').forEach(s => s.classList.remove('active'));
+  $('#s-' + tab).classList.add('active');
+  $('#composer').classList.toggle('show', tab === 'chat');
+  $('#main').scrollTop = 0;
+  if (tab === 'home') renderHome();
+  if (tab === 'chat') renderChat();
+  if (tab === 'reps') renderReps();
+  if (tab === 'ghar') renderGharPick();
+  if (tab === 'progress') renderProgress();
+  if (tab === 'circle') renderCircle();
+}
+$$('nav.tabs button').forEach(b => b.onclick = () => go(b.dataset.tab));
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-go]');
+  if (t && !t.closest('nav')) go(t.dataset.go);
+});
+
+/* QUICK HIDE (calculator disguise) */
+let calcBuf = '', calcSeq = '';
+const KEYS = ['AC', '±', '%', '÷', '7', '8', '9', '×', '4', '5', '6', '−', '1', '2', '3', '+', '0', '.', '='];
+KEYS.forEach(k => {
+  const b = document.createElement('button'); b.textContent = k;
+  if (['÷', '×', '−', '+', '='].includes(k)) b.className = 'op';
+  if (['AC', '±', '%'].includes(k)) b.className = 'fn';
+  if (k === '0') b.className = 'zero';
+  b.onclick = () => calcPress(k);
+  $('#calcKeys').appendChild(b);
+});
+function calcPress(k) {
+  if (k === '=') {
+    if (calcSeq.endsWith('1416')) { $('#calc').classList.remove('show'); calcBuf = ''; calcSeq = ''; $('#calcDisp').textContent = '0'; return; }
+    try {
+      const expr = calcBuf.replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-');
+      if (/^[0-9+\-*/. ]+$/.test(expr)) calcBuf = String(Function('return (' + expr + ')')());
+    } catch { calcBuf = 'Error'; }
+    $('#calcDisp').textContent = calcBuf || '0'; calcSeq = ''; return;
+  }
+  if (k === 'AC') { calcBuf = ''; calcSeq = ''; $('#calcDisp').textContent = '0'; return; }
+  if (/[0-9]/.test(k)) calcSeq += k;
+  if (['±', '%'].includes(k)) return;
+  calcBuf += k; $('#calcDisp').textContent = calcBuf;
+}
+$('#hideBtn').onclick = () => $('#calc').classList.add('show');
+
+/* ONBOARDING */
+$('#startBtn').onclick = () => {
+  state.name = $('#nameInput').value.trim() || 'friend';
+  state.onboarded = true; save();
+  $('#onboard').style.display = 'none';
+  renderHome();
+};
+
+load();
+if (state.onboarded) $('#onboard').style.display = 'none';
+renderHome();
+</script>
+</body>
+</html>
